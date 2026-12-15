@@ -26,10 +26,10 @@ services:
       timeout: 5s
       retries: 5
     environment:
-      MYSQL_ROOT_PASSWORD: my-secret-pw
+      MYSQL_ROOT_PASSWORD: CHANGE_ME
       MYSQL_DATABASE: book_review_db
-      MYSQL_USER: pravin
-      MYSQL_PASSWORD: Demo12@Test23
+      MYSQL_USER: CHANGE_ME
+      MYSQL_PASSWORD: CHANGE_ME
     ports:
       - "3306:3306"
     volumes:
@@ -46,10 +46,10 @@ services:
       PORT: 3001
       DB_HOST: mysql
       DB_NAME: book_review_db
-      DB_USER: pravin
-      DB_PASS: Demo12@Test23
+      DB_USER: CHANGE_ME
+      DB_PASS: CHANGE_ME
       DB_DIALECT: mysql
-      JWT_SECRET: mysecretkey
+      JWT_SECRET: CHANGE_ME
       ALLOWED_ORIGINS: http://<FRONTEND PUBLIC IP>:3000
     ports:
       - "3001:3001"
@@ -78,11 +78,11 @@ Before running Docker Compose, ensure your **backend** and **frontend** `.env` f
 ```env
 DB_HOST=mysql
 DB_NAME=book_review_db
-DB_USER=appuser
-DB_PASS=apppassword
+DB_USER=CHANGE_ME
+DB_PASS=CHANGE_ME
 DB_DIALECT=mysql
 PORT=3001
-JWT_SECRET=mysecretkey
+JWT_SECRET=CHANGE_ME
 ALLOWED_ORIGINS=http://localhost:3000,http://your-public-ip:3000
 ```
 
