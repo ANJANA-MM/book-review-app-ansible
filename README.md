@@ -10,28 +10,15 @@ The infrastructure is provisioned separately using Terraform: [book-review-infra
 
 ## Architecture
 
-```text
-Deployment workflow:
+![Architecture diagram](images/architecture.png)
 
-GitHub → Azure DevOps pipeline → Self-hosted agent (Ansible)
-                                          │
-                         ┌────── SSH ─────┴───── SSH ──────┐
-                         ▼                                 ▼
-                   Frontend VM                        Backend VM
+Azure DevOps runs the Ansible playbook on a self-hosted agent. Ansible connects to both VMs over SSH to configure the servers and deploy the application.
 
-Application communication:
+The frontend runs on port 3000, and the browser sends API requests to the backend on port 3001.
 
-Browser ── HTTP 3000 ──→ Frontend VM (Next.js, PM2)
-    │
-    └──── HTTP 3001 ──→ Backend VM (Node.js, Express, PM2)
-                              │
-                              └── TCP 3306 ──→ Azure MySQL
-                                                Flexible Server
-```
+The backend connects to Azure MySQL Flexible Server through its public endpoint on port 3306.
 
-Ansible connects to both VMs over SSH to configure the servers and deploy the application.
-
-The frontend runs on port 3000, and the browser sends API requests to the backend on port 3001. The backend connects to Azure MySQL Flexible Server to store and retrieve application data.
+The infrastructure is provisioned separately using Terraform.
 
 ---
 
