@@ -11,10 +11,10 @@ Run **MySQL container** with persistent storage:
 ```sh
 docker run -d \
   --name mysql-container \
-  -e MYSQL_ROOT_PASSWORD=CHANGE_ME \
+  -e MYSQL_ROOT_PASSWORD=YOUR_MYSQL_ROOT_PASSWORD \
   -e MYSQL_DATABASE=book_review_db \
-  -e MYSQL_USER=CHANGE_ME \
-  -e MYSQL_PASSWORD=CHANGE_ME \
+  -e MYSQL_USER=YOUR_DB_USERNAME \
+  -e MYSQL_PASSWORD=YOUR_DB_PASSWORD \
   -p 3306:3306 \
   -v mysql_data:/var/lib/mysql \
   mysql:latest
@@ -23,10 +23,10 @@ docker run -d \
 ### **Explanation**
 - `-d`: Runs the container in detached mode.
 - `--name mysql-container`: Names the container.
-- `-e MYSQL_ROOT_PASSWORD=CHANGE_ME`: Sets **root password**.
+- `-e MYSQL_ROOT_PASSWORD=YOUR_MYSQL_ROOT_PASSWORD`: Sets the **root password**.
 - `-e MYSQL_DATABASE=book_review_db`: Creates **default database**.
-- `-e MYSQL_USER=CHANGE_ME`: Adds **custom MySQL user**.
-- `-e MYSQL_PASSWORD=CHANGE_ME`: Password for the user `pravin`.
+- `-e MYSQL_USER=YOUR_DB_USERNAME`: Creates a **custom MySQL user**.
+- `-e MYSQL_PASSWORD=YOUR_DB_PASSWORD`: Sets the password for the **custom MySQL user**.
 - `-p 3306:3306`: Exposes **MySQL on port 3306**.
 - `-v mysql_data:/var/lib/mysql`: Stores MySQL **data persistently**.
 
@@ -50,7 +50,7 @@ Run this command inside the **container**:
 ```sh
 docker exec -it mysql-container mysql -u root -p
 ```
-Enter the **root password** (`my-secret-pw`), then test if the database exists:
+Enter the **root password** configured when creating the MySQL container, then test if the database exists:
 ```sql
 SHOW DATABASES;
 ```
