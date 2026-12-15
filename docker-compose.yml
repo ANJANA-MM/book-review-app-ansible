@@ -11,10 +11,10 @@ services:
       timeout: 5s
       retries: 5
     environment:
-      MYSQL_ROOT_PASSWORD: CHANGE_ME
+      MYSQL_ROOT_PASSWORD: YOUR_MYSQL_ROOT_PASSWORD
       MYSQL_DATABASE: book_review_db
-      MYSQL_USER: CHANGE_ME
-      MYSQL_PASSWORD: CHANGE_ME
+      MYSQL_USER: YOUR_DB_USERNAME
+      MYSQL_PASSWORD: YOUR_DB_PASSWORD
     ports:
       - "3306:3306"
     volumes:
@@ -31,11 +31,11 @@ services:
       PORT: 3001
       DB_HOST: mysql
       DB_NAME: book_review_db
-      DB_USER: CHANGE_ME
-      DB_PASS: CHANGE_ME
+      DB_USER: YOUR_DB_USERNAME
+      DB_PASS: YOUR_DB_PASSWORD
       DB_DIALECT: mysql
-      JWT_SECRET: CHANGE_ME
-      ALLOWED_ORIGINS: http://<FRONTEND PUBLIC IP>:3000
+      JWT_SECRET: YOUR_JWT_SECRET
+      ALLOWED_ORIGINS: http://YOUR_FRONTEND_PUBLIC_IP:3000
     ports:
       - "3001:3001"
 
@@ -46,7 +46,7 @@ services:
     depends_on:
       - backend
     environment:
-      NEXT_PUBLIC_API_URL: http://<BACKEND PUBLIC IP>:3001
+      NEXT_PUBLIC_API_URL: http://YOUR_BACKEND_PUBLIC_IP:3001
     ports:
       - "3000:3000"
 
