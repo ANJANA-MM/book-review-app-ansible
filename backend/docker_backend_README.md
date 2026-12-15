@@ -20,18 +20,18 @@ vi .env
 # Database Configuration 
 DB_HOST=localhost
 DB_NAME=book_review_db
-DB_USER=root
-DB_PASS=my-secret-pw
+DB_USER=CHANGE_ME
+DB_PASS=CHANGE_ME
 DB_DIALECT=mysql
 
 # Application Port 
 PORT=3001
 
 # JWT Secret for Authentication
-JWT_SECRET=mysecretkey
+JWT_SECRET=CHANGE_ME
 
 # Allowed Origins for CORS (comma-separated for multiple origins)
-ALLOWED_ORIGINS=http://4.213.140.155:3000,http://localhost:3000
+ALLOWED_ORIGINS=http://CHANGE_ME:3000,http://localhost:3000
 ```
 
 ---
