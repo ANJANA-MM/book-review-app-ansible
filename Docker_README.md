@@ -152,10 +152,10 @@ services:
     environment:
       - DB_HOST=mysql
       - DB_USER=root
-      - DB_PASS=CHANGE_ME
+      - DB_PASS=YOUR_MYSQL_ROOT_PASSWORD
       - DB_NAME=book_review_db
       - PORT=3001
-      - JWT_SECRET=CHANGE_ME
+      - JWT_SECRET=YOUR_JWT_SECRET
       - ALLOWED_ORIGINS=http://localhost:3000
     depends_on:
       - mysql
@@ -176,7 +176,7 @@ services:
     container_name: mysql_container
     restart: always
     environment:
-      - MYSQL_ROOT_PASSWORD=CHANGE_ME
+      - MYSQL_ROOT_PASSWORD=YOUR_MYSQL_ROOT_PASSWORD
       - MYSQL_DATABASE=book_review_db
     ports:
       - "3306:3306"
