@@ -115,21 +115,33 @@ The inventory defines the target servers, while group variables define the confi
 
 The successful Azure DevOps application pipeline run, showing the Ansible playbook configuring the target VMs.
 
+<br>
+
+### App in the browser
+
+![App in the browser](images/book-review-app.png)
+
+The Book Review application accessed through the frontend VM's public IP address.
+
+---
+
 ---
 
 ## A problem I fixed
 
-While reviewing the Ansible configuration after completing the project, I noticed that the backend port was defined in the group variables but was not passed to the application through the PM2 configuration.
+I identified a mismatch between the frontend and backend port configurations.
 
-The frontend was configured to send API requests to port 3001, while the backend defaults to port 5000 if the `PORT` environment variable is not provided.
+The frontend was configured to send API requests to port 3001, while the backend defaults to port 5000 when the `PORT` environment variable is not provided.
 
-I updated the backend role to pass the `backend_app_port` variable to PM2:
+Although the backend port was defined in the Ansible group variables, it was not passed to the application through PM2.
+
+I corrected the backend role in `ansible/roles/backend/tasks/main.yml` by adding the following environment variable to the PM2 configuration:
 
 ```javascript
 PORT: '{{ backend_app_port }}'
 ```
 
-This makes the intended backend port consistent with the frontend API configuration. I reviewed the updated configuration against the application source code, but have not redeployed the application to test this change.
+This aligns the backend port configuration with the frontend API address.
 
 ---
 
