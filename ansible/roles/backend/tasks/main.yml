@@ -22,7 +22,7 @@
     dest: /opt/backend/backend/ecosystem.config.js
     content: |
       module.exports = {
-        apps : [{
+        apps: [{
           name: 'book-review-backend',
           script: 'src/server.js',
           env: {
@@ -33,12 +33,12 @@
             DB_DIALECT: 'mysql',
             JWT_SECRET: '{{ jwt_secret }}',
             ALLOWED_ORIGINS: '{{ allowed_origins }}',
-            DB_SSL_MODE: 'require'
+            DB_SSL_MODE: 'require',
+            PORT: '{{ backend_app_port }}'
           }
         }]
       };
   notify: Restart backend with PM2
-
 
 - name: Ensure pip is installed
   apt:
