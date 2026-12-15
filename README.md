@@ -18,8 +18,6 @@ The frontend runs on port 3000, and the browser sends API requests to the backen
 
 The backend connects to Azure MySQL Flexible Server through its public endpoint on port 3306.
 
-The infrastructure is provisioned separately using Terraform.
-
 ---
 
 ## Tools
@@ -109,8 +107,6 @@ The successful Azure DevOps application pipeline run, showing the Ansible playbo
 ![App in the browser](images/book-review-app.png)
 
 The Book Review application accessed through the frontend VM's public IP address.
-
----
 
 ---
 
