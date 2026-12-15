@@ -1,140 +1,146 @@
-# Book Review App
+# Book Review App: Deployment with Ansible and Azure DevOps
 
-## Overview
+This project automates the deployment of a three-tier Book Review application on two Azure VMs using Ansible and Azure DevOps.
 
-**Book Review App** is a modern, full-stack **three-tier web application** that allows users to browse books, read reviews, and submit their own. It demonstrates clean separation of concerns between frontend and backend, and is ideal for hands-on DevOps and cloud deployment practices.
+I built this project to learn how to automate server configuration and application deployment instead of configuring each server manually.
 
-- **Unauthenticated users** can view book details and existing reviews.
-- **Authenticated users** can register, log in, and submit reviews.
-
-This project is part of the **[DevOps Zero to Hero: Docker, K8s, Cloud, CI/CD & 4 Projects](https://www.udemy.com/user/pravin-mishra-30/)** Udemy course and designed to help students practice DevOps tools and cloud infrastructure end-to-end.
+The infrastructure is provisioned separately using Terraform: [book-review-infra](https://github.com/ANJANA-MM/book-review-infra).
 
 ---
 
 ## Architecture
 
-- **Frontend**: Built using **Next.js**, providing server-side rendering and dynamic routing.
-- **Backend**: Powered by **Node.js** and **Express.js**, handling authentication, book data, and reviews.
-- **Database**: Uses **MySQL** with Sequelize ORM.
-  
-This three-tier architecture can be independently deployed, making it ideal for containerization, cloud hosting, and CI/CD implementation.
+```text
+Deployment workflow:
 
-![Two-tiered-Web-application-architecture](https://github.com/user-attachments/assets/0be7ab58-91d0-4cde-9272-1c74ca783b4c)
+GitHub → Azure DevOps pipeline → Self-hosted agent (Ansible)
+                                          │
+                         ┌────── SSH ─────┴───── SSH ──────┐
+                         ▼                                 ▼
+                   Frontend VM                        Backend VM
 
+Application communication:
 
----
-
-## Features
-
-### 🔐 User Authentication
-- User registration and login
-- Email and password-based login
-- Secure authentication using JWT tokens
-
-### 📚 Book Management
-- View all books
-- Fetch detailed info for each book
-- (Future enhancement: Admins can add/edit books)
-
-### 📝 Review System
-- View reviews for each book
-- Authenticated users can post reviews
-- Each review includes rating, username, and timestamp
-
-### 🔄 State Management & API Integration
-- Frontend dynamically interacts with backend APIs
-- React Context manages global authentication state
-
----
-
-## Technology Stack
-
-### Frontend
-- [Next.js](https://nextjs.org/) – React framework for SSR and routing  
-- Tailwind CSS – Utility-first CSS framework  
-- Axios – HTTP client for API calls  
-- React Context API – For managing global auth state  
-
-### Backend
-- Node.js & Express.js – REST API development  
-- MySQL & Sequelize – Relational DB and ORM  
-- JWT – Token-based authentication  
-- bcrypt.js – Password hashing  
-- CORS – Cross-origin request handling  
-
----
-
-## Application Structure
-
-```
-/book-review-app
- ├── /frontend   # Next.js frontend
- ├── /backend    # Node.js & Express backend
- └── README.md   # Project overview
+Browser ── HTTP 3000 ──→ Frontend VM (Next.js, PM2)
+    │
+    └──── HTTP 3001 ──→ Backend VM (Node.js, Express, PM2)
+                              │
+                              └── TCP 3306 ──→ Azure MySQL
+                                                Flexible Server
 ```
 
----
+Ansible connects to both VMs over SSH to configure the servers and deploy the application.
 
-## Frontend Directory Layout
-
-```
-/frontend
- ├── /src
- │   ├── /app
- │   │   ├── page.js          # Home page (list of books)
- │   │   ├── /book/[id]       # Dynamic route for book details
- │   │   ├── /login           # Login page
- │   │   ├── /register        # Register page
- │   ├── /components          # Reusable UI components (Navbar, etc.)
- │   ├── /context             # React Context for auth state
- │   ├── /services            # Axios API functions
- │   ├── /styles              # Tailwind global styles
- ├── next.config.js           # Next.js config
- ├── package.json             # Dependencies and scripts
- └── README.md                # Frontend-specific docs
-```
+The frontend runs on port 3000, and the browser sends API requests to the backend on port 3001. The backend connects to Azure MySQL Flexible Server to store and retrieve application data.
 
 ---
 
-## Backend Directory Layout
+## Tools
 
-```
-/backend
- ├── /src
- │   ├── /config              # Database config and connection
- │   ├── /models              # Sequelize models (User, Book, Review)
- │   ├── /routes              # Express route handlers
- │   ├── /controllers         # API business logic
- │   ├── /middleware          # JWT auth middleware
- │   └── server.js            # Entry point of the backend server
- ├── package.json             # Dependencies and scripts
- └── README.md                # Backend-specific docs
-```
+| Tool | Purpose |
+| --- | --- |
+| Ansible | Server configuration and application deployment |
+| Azure DevOps | Pipeline automation |
+| PM2 | Application process management |
+| Azure MySQL | Application database |
+| GitHub | Version control |
 
 ---
 
-## Setup Instructions
+## What Ansible does
 
-Setup steps for both frontend and backend are provided in their respective folders:
+I organized the Ansible configuration into three roles under `ansible/roles/`. The `ansible/site.yml` playbook runs them in the following order:
 
-- [`/frontend/README.md`](./frontend/README.md)
-- [`/backend/README.md`](./backend/README.md)
+| Role | Runs on | What it does |
+| --- | --- | --- |
+| Common | Both VMs | Installs essential packages, including Git, the MySQL client, Node.js 18 and PM2 |
+| Backend | Backend VM | Clones the repository, installs dependencies, creates the PM2 configuration with database and application settings, and notifies a handler to start or restart the backend |
+| Frontend | Frontend VM | Clones the repository, installs dependencies, sets the backend API URL, builds the frontend and starts it in development mode using PM2 |
 
-Follow the instructions to install dependencies, configure environment variables, and start the application locally.
+The inventory defines the target servers, while group variables define the configuration required by each application component.
 
 ---
 
-## About This Project
+## Steps
 
-This project is designed exclusively for the **Udemy course: [DevOps Zero to Hero: Docker, K8s, Cloud, CI/CD & 4 Projects]([https://www.udemy.com](https://www.udemy.com/user/pravin-mishra-30/))**.
+1. **Provision the infrastructure**
 
-Students will gain hands-on experience in:
-- Git, Docker, Kubernetes
-- Terraform, Ansible
-- CI/CD Pipelines
-- AWS & Azure Cloud
-- Full-stack project deployment from scratch
+   Created the Azure infrastructure using Terraform and collected the frontend public IP, backend public IP and MySQL FQDN.
 
-This Book Review App serves as one of the **4 real-world DevOps projects** taught in the course.
+2. **Configure the inventory**
 
-#### Testing CICD Pipeline
+   Added the frontend and backend VM IP addresses to `ansible/inventory.ini`.
+
+3. **Configure application variables**
+
+   Updated the application and database settings in:
+
+   - `ansible/group_vars/backend.yml`
+   - `ansible/group_vars/frontend.yml`
+
+   The public repository uses placeholders. For a new deployment, provide your own values and manage secrets using Ansible Vault or a pipeline configured to supply secret variables. Do not commit actual passwords or JWT secrets to Git.
+
+4. **Configure SSH authentication**
+
+   Uploaded the SSH private key (`id_rsa`) to Azure DevOps Secure Files. The pipeline downloads it to the self-hosted agent and sets its file permissions.
+
+5. **Configure the application pipeline**
+
+   Connected the GitHub repository to Azure DevOps using `azure-pipeline.yaml`.
+
+   The pipeline runs on a self-hosted agent and triggers on pushes to the `main` branch.
+
+6. **Run the Ansible playbook**
+
+   The pipeline installs Ansible and SSH dependencies, then executes:
+
+   ```bash
+   cd ansible
+   ansible-playbook -i inventory.ini site.yml --ssh-extra-args "-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null"
+   ```
+
+   SSH host key verification is disabled in this learning setup. For a real deployment, configure trusted host keys instead.
+
+7. **Verify the application**
+
+   Open the frontend VM's public address on port 3000 and check that the application retrieves book data from the backend.
+
+---
+
+## Screenshots
+
+### Application pipeline run
+
+![Pipeline run](images/pipeline.png)
+
+The successful Azure DevOps application pipeline run, showing the Ansible playbook configuring the target VMs.
+
+---
+
+## A problem I fixed
+
+While reviewing the Ansible configuration after completing the project, I noticed that the backend port was defined in the group variables but was not passed to the application through the PM2 configuration.
+
+The frontend was configured to send API requests to port 3001, while the backend defaults to port 5000 if the `PORT` environment variable is not provided.
+
+I updated the backend role to pass the `backend_app_port` variable to PM2:
+
+```javascript
+PORT: '{{ backend_app_port }}'
+```
+
+This makes the intended backend port consistent with the frontend API configuration. I reviewed the updated configuration against the application source code, but have not redeployed the application to test this change.
+
+---
+
+## What I learned
+
+- How to use Ansible roles to separate common server configuration from frontend and backend deployment.
+
+- How to use inventory and group variables to configure different servers without hardcoding deployment-specific values into the roles.
+
+- How to run Ansible through an Azure DevOps pipeline and use Secure Files for SSH authentication.
+
+- How to configure application environment variables and manage Node.js processes with PM2.
+
+One improvement I would make is to automate the transfer of Terraform outputs to Ansible instead of updating the inventory and group variables manually.
