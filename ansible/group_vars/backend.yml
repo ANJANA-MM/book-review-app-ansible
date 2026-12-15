@@ -1,9 +1,8 @@
 backend_repo_url: "https://github.com/ANJANA-MM/book-review-app-ansible.git"
 backend_app_port: 3001
-db_host: "CHANGE_ME"
-db_user: "CHANGE_ME"
+db_host: "YOUR_MYSQL_FQDN"
+db_user: "YOUR_DB_USERNAME"
 db_password: "CHANGE_ME"
 db_name: "bookreviews_dev"
 jwt_secret: "CHANGE_ME"
-allowed_origins: "http://CHANGE_ME:3000"
-
+allowed_origins: "http://YOUR_FRONTEND_PUBLIC_IP:3000"
